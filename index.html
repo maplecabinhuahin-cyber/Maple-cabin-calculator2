@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maple Cabin - Camp Cook's Calculator</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --maple-red: #D32F2F;
+            --maple-dark: #B71C1C;
+            --wood-brown: #8D6E63;
+            --wood-dark: #5D4037;
+            --pine-green: #2E7D32;
+            --snow-white: #FFF8E7;
+            --golden: #FFB300;
+            -- syrup: #795548;
+        }
+        
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #FFF8E7 0%, #FFECB3 100%);
+            min-height: 100vh;
+            color: #3E2723;
+        }
+        
+        /* Wood texture header */
+        .header {
+            background: repeating-linear-gradient(
+                90deg,
+                var(--wood-brown) 0px,
+                var(--wood-dark) 20px,
+                var(--wood-brown) 40px
+            );
+            padding: 20px;
+            text-align: center;
+            border-bottom: 8px solid var(--maple-red);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            position: relative;
+        }
+        
+        .header::before {
+            content: "🍁";
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 3em;
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        .header::after {
+            content: "🍁";
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 3em;
+            animation: float 3s ease-in-out infinite reverse;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(-50%) rotate(-5deg); }
+            50% { transform: translateY(-50%) rotate(5deg); }
+        }
+        
+        h1 {
+            font-family: 'Fredoka One', cursive;
+            color: var(--snow-white);
+            font-size: 2.5em;
+            text-shadow: 3px 3px 0 var(--maple-dark), -1px -1px 0 var(--maple-red);
+            letter-spacing: 2px;
+        }
+        
+        .tagline {
+            color: #FFECB3;
+            font-style: italic;
+            margin-top: 5px;
+            font-size: 1.1em;
+        }
+        
+        /* Navigation tabs */
+        .nav {
+            display: flex;
+            background: var(--pine-green);
+            border-bottom: 4px solid #1B5E20;
+            overflow-x: auto;
+        }
+        
+        .nav button {
+            flex: 1;
+            padding: 15px 10px;
+            background: none;
+            border: none;
+            color: white;
+            font-family: 'Fredoka One', cursive;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap;
+            position: relative;
+        }
+        
+        .nav button:hover, .nav button.active {
+            background: var(--golden);
+            color: var(--wood-dark);
+        }
+        
+        .nav button.active::after {
+            content: "▲";
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: var(--golden);
+            font-size: 1.5em;
+        }
+        
+        /* Main content */
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .section {
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+        
+        .section.active {
+            display: block;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Cards with wood borders */
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 4px solid var(--wood-brown);
+            box-shadow: 0 6px 0 var(--wood-dark), 0 10px 20px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        
+        .card::before {
+            content: "";
+            position: absolute;
+            top: -10px;
+            left: 20px;
+            right: 20px;
+            height: 10px;
+            background: repeating-linear-gradient(
+                90deg,
+                transparent,
+                transparent 10px,
+                rgba(141,110,99,0.2) 10px,
+                rgba(141,110,99,0.2) 12px
+            );
+        }
+        
+        h2 {
+            font-family: 'Fredoka One', cursive;
+            color: var(--maple-red);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        /* Form elements */
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            font-weight: 700;
+            color: var(--wood-dark);
+            margin-bottom: 5px;
+            font-size: 0.95em;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 3px solid var(--wood-brown);
+            border-radius: 10px;
+            font-size: 1em;
+            font-family: 'Nunito', sans-serif;
+            background: var(--snow-white);
+            transition: all 0.3s;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--maple-red);
+            background: white;
+            transform: scale(1.02);
+        }
+        
+        /* Buttons */
+        .btn {
+            background: var(--maple-red);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.1em;
+            cursor: pointer;
+            box-shadow: 0 6px 0 var(--maple-dark), 0 8px 15px rgba(0,0,0,0.2);
+            transition: all 0.1s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin: 5px;
+        }
+        
+        .btn:active {
+            transform: translateY(6px);
+            box-shadow: 0 0 0 var(--maple-dark), 0 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        .btn-secondary {
+            background: var(--pine-green);
+            box-shadow: 0 6px 0 #1B5E20;
+        }
+        
+        .btn-secondary:active {
+            box-shadow: 0 0 0 #1B5E20;
+        }
+        
+        .btn-golden {
+            background: var(--golden);
+            color: var(--wood-dark);
+            box-shadow: 0 6px 0 #F57F17;
+        }
+        
+        /* Lists */
+        .item-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .item {
+            background: linear-gradient(to right, #FFF8E7, white);
+            border: 3px solid var(--wood-brown);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+        }
+        
+        .item:hover {
+            transform: translateX(5px);
+            border-color: var(--maple-red);
+        }
+        
+        .item-info h3 {
+            color: var(--wood-dark);
+            font-size: 1.1em;
+        }
+        
+        .item-info p {
+            color: #666;
+            font-size: 0.9em;
+        }
+        
+        .item-cost {
+            font-family: 'Fredoka One', cursive;
+            color: var(--pine-green);
+            font-size: 1.3em;
+        }
+        
+        .delete-btn {
+            background: #D32F2F;
+            color: white;
+            border: none;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2em;
+            margin-left: 10px;
+        }
+        
+        /* Recipe builder */
+        .recipe-ingredient {
+            display: flex;
+            gap: 10px;
+            align-items: end;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .recipe-ingredient select, .recipe-ingredient input {
+            flex: 1;
+            min-width: 120px;
+        }
+        
+        /* Price result */
+        .price-result {
+            background: linear-gradient(135deg, var(--golden) 0%, #FFD54F 100%);
+            border: 4px solid var(--wood-dark);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            margin-top: 20px;
+            box-shadow: 0 8px 0 var(--wood-dark);
+        }
+        
+        .price-result h3 {
+            font-family: 'Fredoka One', cursive;
+            color: var(--wood-dark);
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+        
+        .recommended-price {
+            font-family: 'Fredoka One', cursive;
+            font-size: 3em;
+            color: var(--maple-red);
+            text-shadow: 2px 2px 0 white;
+        }
+        
+        .breakdown {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+            text-align: left;
+        }
+        
+        .breakdown-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 2px dashed var(--wood-brown);
+        }
+        
+        /* Dashboard stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-box {
+            background: var(--pine-green);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            border: 4px solid #1B5E20;
+            box-shadow: 0 6px 0 #1B5E20;
+        }
+        
+        .stat-box h4 {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+        
+        .stat-box .number {
+            font-family: 'Fredoka One', cursive;
+            font-size: 2em;
+        }
+        
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--pine-green);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-family: 'Fredoka One', cursive;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+            transition: transform 0.3s;
+            z-index: 1000;
+            border: 3px solid white;
+        }
+        
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+        
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+        
+        .empty-state .icon {
+            font-size: 4em;
+            margin-bottom: 15px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 600px) {
+            h1 { font-size: 1.8em; }
+            .header::before, .header::after { font-size: 2em; }
+            .card { padding: 15px; }
+            .btn { padding: 12px 20px; font-size: 1em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🌲 Maple Cabin 🌲</h1>
+        <p class="tagline">"Where the syrup flows and the profits grow!"</p>
+    </div>
+    
+    <div class="nav">
+        <button class="active" onclick="showSection('inventory')">🥞 Stock</button>
+        <button onclick="showSection('costs')">💰 Costs</button>
+        <button onclick="showSection('recipes')">🍳 Menu</button>
+        <button onclick="showSection('dashboard')">📊 Cabin Board</button>
+    </div>
+    
+    <div class="container">
+        <!-- Inventory Section -->
+        <div id="inventory" class="section active">
+            <div class="card">
+                <h2>🥞 Add to the Pantry</h2>
+                <div class="form-group">
+                    <label>Ingredient Name</label>
+                    <input type="text" id="ingName" placeholder="e.g., Maple Syrup (Grade A)">
+                </div>
+                <div class="form-group">
+                    <label>Unit (kg, L, dozen, etc.)</label>
+                    <input type="text" id="ingUnit" placeholder="e.g., L">
+                </div>
+                <div class="form-group">
+                    <label>Cost per Unit ($)</label>
+                    <input type="number" id="ingCost" step="0.01" placeholder="0.00">
+                </div>
+                <div class="form-group">
+                    <label>Current Stock Amount</label>
+                    <input type="number" id="ingStock" step="0.01" placeholder="0">
+                </div>
+                <button class="btn" onclick="addIngredient()">🌲 Stock the Cabin</button>
+            </div>
+            
+            <div class="card">
+                <h2>🍁 The Pantry</h2>
+                <div id="ingredientList" class="item-list">
+                    <div class="empty-state">
+                        <div class="icon">🥞</div>
+                        <p>The pantry's empty, eh! Add some ingredients.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Costs Section -->
+        <div id="costs" class="section">
+            <div class="card">
+                <h2>💰 Monthly Cabin Costs</h2>
+                <div class="form-group">
+                    <label>Rent / Mortgage</label>
+                    <input type="number" id="costRent" step="0.01" placeholder="0.00" onchange="saveCosts()">
+                </div>
+                <div class="form-group">
+                    <label>Utilities (Hydro, Gas, etc.)</label>
+                    <input type="number" id="costUtilities" step="0.01" placeholder="0.00" onchange="saveCosts()">
+                </div>
+                <div class="form-group">
+                    <label>Staff Wages</label>
+                    <input type="number" id="costWages" step="0.01" placeholder="0.00" onchange="saveCosts()">
+                </div>
+                <div class="form-group">
+                    <label>Delivery / Transportation</label>
+                    <input type="number" id="costDelivery" step="0.01" placeholder="0.00" onchange="saveCosts()">
+                </div>
+                <div class="form-group">
+                    <label>Marketing / Ads</label>
+                    <input type="number" id="costMarketing" step="0.01" placeholder="0.00" onchange="saveCosts()">
+                </div>
+                <div class="form-group">
+                    <label>Other Expenses</label>
+                    <input type="number" id="costOther" step="0.01" placeholder="0.00" onchange="saveCosts()">
+                </div>
+                <div class="form-group">
+                    <label>Expected Monthly Orders</label>
+                    <input type="number" id="monthlyOrders" placeholder="100" onchange="saveCosts()">
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2>📊 Cost Summary</h2>
+                <div class="breakdown" id="costSummary">
+                    <div class="breakdown-row">
+                        <span>Total Fixed Costs:</span>
+                        <span id="totalFixed">$0.00</span>
+                    </div>
+                    <div class="breakdown-row">
+                        <span>Cost Per Order:</span>
+                        <span id="costPerOrder">$0.00</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Recipes Section -->
+        <div id="recipes" class="section">
+            <div class="card">
+                <h2>🍳 Build a Menu Item</h2>
+                <div class="form-group">
+                    <label>Dish Name</label>
+                    <input type="text" id="recipeName" placeholder="e.g., Lumberjack Special">
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <input type="text" id="recipeDesc" placeholder="e.g., Three pancakes, bacon, maple syrup">
+                </div>
+                <h3 style="margin: 20px 0 10px; color: var(--wood-dark);">🥘 Ingredients:</h3>
+                <div id="recipeIngredients">
+                    <div class="recipe-ingredient">
+                        <select id="ingSelect0" class="ing-select">
+                            <option value="">Select ingredient...</option>
+                        </select>
+                        <input type="number" id="ingAmount0" step="0.01" placeholder="Amount">
+                        <button class="btn-secondary" onclick="removeIngredientRow(this)" style="padding: 12px 15px;">❌</button>
+                    </div>
+                </div>
+                <button class="btn-secondary" onclick="addIngredientRow()">➕ Add Ingredient</button>
+                
+                <div class="form-group" style="margin-top: 20px;">
+                    <label>Target Food Cost % (usually 25-35%)</label>
+                    <input type="number" id="targetFoodCost" value="30" min="1" max="100">
+                </div>
+                <div class="form-group">
+                    <label>Additional Prep Time Cost ($)</label>
+                    <input type="number" id="prepCost" step="0.01" value="0" placeholder="Labor for complex dishes">
+                </div>
+                
+                <button class="btn-golden" onclick="calculatePrice()">🥞 Calculate Price</button>
+                
+                <div id="priceResult" style="display: none;">
+                    <div class="price-result">
+                        <h3>🍁 Recommended Menu Price 🍁</h3>
+                        <div class="recommended-price" id="recPrice">$0.00</div>
+                        <div class="breakdown">
+                            <div class="breakdown-row">
+                                <span>Food Cost:</span>
+                                <span id="detailFoodCost">$0.00</span>
+                            </div>
+                            <div class="breakdown-row">
+                                <span>Overhead Share:</span>
+                                <span id="detailOverhead">$0.00</span>
+                            </div>
+                            <div class="breakdown-row">
+                                <span>Prep Labor:</span>
+                                <span id="detailPrep">$0.00</span>
+                            </div>
+                            <div class="breakdown-row">
+                                <span>Target Profit:</span>
+                                <span id="detailProfit">$0.00</span>
+                            </div>
+                            <div class="breakdown-row" style="border-top: 3px solid var(--maple-red); font-weight: bold;">
+                                <span>Final Price:</span>
+                                <span id="detailFinal">$0.00</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="btn" onclick="saveRecipe()" style="width: 100%; margin-top: 15px;">💾 Save to Menu</button>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2>📋 The Menu</h2>
+                <div id="recipeList" class="item-list">
+                    <div class="empty-state">
+                        <div class="icon">🍳</div>
+                        <p>No dishes yet! Cook something up, eh?</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Dashboard Section -->
+        <div id="dashboard" class="section">
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <h4>🥞 Pantry Items</h4>
+                    <div class="number" id="dashInventory">0</div>
+                </div>
+                <div class="stat-box">
+                    <h4>🍳 Menu Items</h4>
+                    <div class="number" id="dashRecipes">0</div>
+                </div>
+                <div class="stat-box">
+                    <h4>💰 Monthly Costs</h4>
+                    <div class="number" id="dashCosts">$0</div>
+                </div>
+                <div class="stat-box">
+                    <h4>📊 Cost/Order</h4>
+                    <div class="number" id="dashCostPer">$0</div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2>🌟 Top Profit Dishes</h2>
+                <div id="topDishes">
+                    <p style="text-align: center; color: #999;">Add some menu items to see profit analysis!</p>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2>⚠️ Low Stock Alert</h2>
+                <div id="lowStock">
+                    <p style="text-align: center; color: #999;">Pantry looks good, eh!</p>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2>💾 Cabin Data</h2>
+                <button class="btn" onclick="exportData()">📥 Export Data</button>
+                <button class="btn-secondary" onclick="document.getElementById('importFile').click()">📤 Import Data</button>
+                <input type="file" id="importFile" style="display: none;" accept=".json" onchange="importData(this)">
+                <button class="btn-secondary" onclick="clearAll()" style="background: #D32F2F;">🗑️ Clear All Data</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="toast" id="toast">🍁 Saved to the cabin!</div>
+
+    <script>
+        // Data storage
+        let ingredients = JSON.parse(localStorage.getItem('mc_ingredients')) || [];
+        let costs = JSON.parse(localStorage.getItem('mc_costs')) || {
+            rent: 0, utilities: 0, wages: 0, delivery: 0, marketing: 0, other: 0, monthlyOrders: 100
+        };
+        let recipes = JSON.parse(localStorage.getItem('mc_recipes')) || [];
+        let ingredientRowCount = 1;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadCosts();
+            renderIngredients();
+            renderRecipes();
+            updateDashboard();
+            updateIngredientSelects();
+        });
+
+        function showSection(section) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(section).classList.add('active');
+            document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+            if (section === 'dashboard') updateDashboard();
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+
+        // Ingredient functions
+        function addIngredient() {
+            const name = document.getElementById('ingName').value;
+            const unit = document.getElementById('ingUnit').value;
+            const cost = parseFloat(document.getElementById('ingCost').value);
+            const stock = parseFloat(document.getElementById('ingStock').value) || 0;
+
+            if (!name || !unit || !cost) {
+                alert('Fill in all the details, eh!');
+                return;
+            }
+
+            ingredients.push({
+                id: Date.now(),
+                name,
+                unit,
+                cost,
+                stock
+            });
+
+            localStorage.setItem('mc_ingredients', JSON.stringify(ingredients));
+            
+            document.getElementById('ingName').value = '';
+            document.getElementById('ingUnit').value = '';
+            document.getElementById('ingCost').value = '';
+            document.getElementById('ingStock').value = '';
+            
+            renderIngredients();
+            updateIngredientSelects();
+            showToast(`🍁 ${name} added to pantry!`);
+        }
+
+        function deleteIngredient(id) {
+            ingredients = ingredients.filter(i => i.id !== id);
+            localStorage.setItem('mc_ingredients', JSON.stringify(ingredients));
+            renderIngredients();
+            updateIngredientSelects();
+            showToast('🗑️ Removed from pantry');
+        }
+
+        function renderIngredients() {
+            const list = document.getElementById('ingredientList');
+            if (ingredients.length === 0) {
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <div class="icon">🥞</div>
+                        <p>The pantry's empty, eh! Add some ingredients.</p>
+                    </div>`;
+                return;
+            }
+
+            list.innerHTML = ingredients.map(ing => `
+                <div class="item">
+                    <div class="item-info">
+                        <h3>${ing.name}</h3>
+                        <p>Stock: ${ing.stock} ${ing.unit} @ $${ing.cost.toFixed(2)}/${ing.unit}</p>
+                    </div>
+                    <div style="display: flex; align-items: center;">
+                        <div class="item-cost">$${(ing.cost * ing.stock).toFixed(2)}</div>
+                        <button class="delete-btn" onclick="deleteIngredient(${ing.id})">×</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateIngredientSelects() {
+            const selects = document.querySelectorAll('.ing-select');
+            const options = ingredients.map(ing => 
+                `<option value="${ing.id}">${ing.name} ($${ing.cost}/${ing.unit})</option>`
+            ).join('');
+            
+            selects.forEach(select => {
+                const currentVal = select.value;
+                select.innerHTML = '<option value="">Select ingredient...</option>' + options;
+                select.value = currentVal;
+            });
+        }
+
+        // Cost functions
+        function loadCosts() {
+            document.getElementById('costRent').value = costs.rent || '';
+            document.getElementById('costUtilities').value = costs.utilities || '';
+            document.getElementById('costWages').value = costs.wages || '';
+            document.getElementById('costDelivery').value = costs.delivery || '';
+            document.getElementById('costMarketing').value = costs.marketing || '';
+            document.getElementById('costOther').value = costs.other || '';
+            document.getElementById('monthlyOrders').value = costs.monthlyOrders || 100;
+            updateCostSummary();
+        }
+
+        function saveCosts() {
+            costs = {
+                rent: parseFloat(document.getElementById('costRent').value) || 0,
+                utilities: parseFloat(document.getElementById('costUtilities').value) || 0,
+                wages: parseFloat(document.getElementById('costWages').value) || 0,
+                delivery: parseFloat(document.getElementById('costDelivery').value) || 0,
+                marketing: parseFloat(document.getElementById('costMarketing').value) || 0,
+                other: parseFloat(document.getElementById('costOther').value) || 0,
+                monthlyOrders: parseInt(document.getElementById('monthlyOrders').value) || 100
+            };
+            localStorage.setItem('mc_costs', JSON.stringify(costs));
+            updateCostSummary();
+        }
+
+        function updateCostSummary() {
+            const total = costs.rent + costs.utilities + costs.wages + costs.delivery + costs.marketing + costs.other;
+            const perOrder = costs.monthlyOrders > 0 ? total / costs.monthlyOrders : 0;
+            
+            document.getElementById('totalFixed').textContent = '$' + total.toFixed(2);
+            document.getElementById('costPerOrder').textContent = '$' + perOrder.toFixed(2);
+        }
+
+        function getCostPerOrder() {
+            const total = costs.rent + costs.utilities + costs.wages + costs.delivery + costs.marketing + costs.other;
+            return costs.monthlyOrders > 0 ? total / costs.monthlyOrders : 0;
+        }
+
+        // Recipe functions
+        function addIngredientRow() {
+            const container = document.getElementById('recipeIngredients');
+            const div = document.createElement('div');
+            div.className = 'recipe-ingredient';
+            div.innerHTML = `
+                <select id="ingSelect${ingredientRowCount}" class="ing-select">
+                    <option value="">Select ingredient...</option>
+                </select>
+                <input type="number" id="ingAmount${ingredientRowCount}" step="0.01" placeholder="Amount">
+                <button class="btn-secondary" onclick="removeIngredientRow(this)" style="padding: 12px 15px;">❌</button>
+            `;
+            container.appendChild(div);
+            ingredientRowCount++;
+            updateIngredientSelects();
+        }
+
+        function removeIngredientRow(btn) {
+            btn.parentElement.remove();
+        }
+
+        function calculatePrice() {
+            const name = document.getElementById('recipeName').value;
+            if (!name) {
+                alert('Give your dish a name, eh!');
+                return;
+            }
+
+            let foodCost = 0;
+            const rows = document.querySelectorAll('.recipe-ingredient');
+            
+            rows.forEach((row, index) => {
+                const select = row.querySelector('select');
+                const input = row.querySelector('input');
+                const ingId = parseInt(select.value);
+                const amount = parseFloat(input.value) || 0;
+                
+                if (ingId && amount) {
+                    const ing = ingredients.find(i => i.id === ingId);
+                    if (ing) {
+                        foodCost += ing.cost * amount;
+                    }
+                }
+            });
+
+            const targetFoodCostPercent = parseFloat(document.getElementById('targetFoodCost').value) || 30;
+            const prepCost = parseFloat(document.getElementById('prepCost').value) || 0;
+            const overheadPerOrder = getCostPerOrder();
+
+            // Calculate price to achieve target food cost % + cover overhead + prep
+            // Price = (Food Cost + Overhead + Prep) / (1 - Target Margin)
+            // Where Target Margin is the desired profit margin after covering costs
+            
+            const totalCost = foodCost + overheadPerOrder + prepCost;
+            const targetMargin = (100 - targetFoodCostPercent) / 100;
+            const recommendedPrice = totalCost / targetMargin;
+            
+            // Alternative: simpler markup
+            const simplePrice = foodCost / (targetFoodCostPercent / 100);
+            const finalPrice = Math.max(recommendedPrice, simplePrice);
+            
+            // Round to nearest 0.25 for menu pricing
+            const roundedPrice = Math.ceil(finalPrice * 4) / 4;
+
+            document.getElementById('recPrice').textContent = '$' + roundedPrice.toFixed(2);
+            document.getElementById('detailFoodCost').textContent = '$' + foodCost.toFixed(2);
+            document.getElementById('detailOverhead').textContent = '$' + overheadPerOrder.toFixed(2);
+            document.getElementById('detailPrep').textContent = '$' + prepCost.toFixed(2);
+            document.getElementById('detailProfit').textContent = '$' + (roundedPrice - totalCost).toFixed(2);
+            document.getElementById('detailFinal').textContent = '$' + roundedPrice.toFixed(2);
+            
+            document.getElementById('priceResult').style.display = 'block';
+            
+            // Store for saving
+            window.currentRecipe = {
+                name,
+                description: document.getElementById('recipeDesc').value,
+                foodCost,
+                overhead: overheadPerOrder,
+                prepCost,
+                recommendedPrice: roundedPrice,
+                profit: roundedPrice - totalCost,
+                margin: ((roundedPrice - totalCost) / roundedPrice * 100).toFixed(1)
+            };
+        }
+
+        function saveRecipe() {
+            if (!window.currentRecipe) return;
+            
+            recipes.push({
+                id: Date.now(),
+                ...window.currentRecipe
+            });
+            
+            localStorage.setItem('mc_recipes', JSON.stringify(recipes));
+            
+            document.getElementById('recipeName').value = '';
+            document.getElementById('recipeDesc').value = '';
+            document.getElementById('recipeIngredients').innerHTML = `
+                <div class="recipe-ingredient">
+                    <select id="ingSelect0" class="ing-select">
+                        <option value="">Select ingredient...</option>
+                    </select>
+                    <input type="number" id="ingAmount0" step="0.01" placeholder="Amount">
+                    <button class="btn-secondary" onclick="removeIngredientRow(this)" style="padding: 12px 15px;">❌</button>
+                </div>
+            `;
+            ingredientRowCount = 1;
+            updateIngredientSelects();
+            
+            document.getElementById('priceResult').style.display = 'none';
+            window.currentRecipe = null;
+            
+            renderRecipes();
+            showToast(`🍳 ${recipes[recipes.length-1].name} added to menu!`);
+        }
+
+        function deleteRecipe(id) {
+            recipes = recipes.filter(r => r.id !== id);
+            localStorage.setItem('mc_recipes', JSON.stringify(recipes));
+            renderRecipes();
+            showToast('🗑️ Removed from menu');
+        }
+
+        function renderRecipes() {
+            const list = document.getElementById('recipeList');
+            if (recipes.length === 0) {
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <div class="icon">🍳</div>
+                        <p>No dishes yet! Cook something up, eh?</p>
+                    </div>`;
+                return;
+            }
+
+            list.innerHTML = recipes.map(recipe => `
+                <div class="item" style="flex-direction: column; align-items: flex-start;">
+                    <div style="display: flex; justify-content: space-between; width: 100%; align-items: center;">
+                        <div class="item-info">
+                            <h3>${recipe.name}</h3>
+                            <p>${recipe.description || 'No description'}</p>
+                        </div>
+                        <div style="text-align: right;">
+                            <div class="item-cost">$${recipe.recommendedPrice.toFixed(2)}</div>
+                            <small style="color: var(--pine-green);">${recipe.margin}% profit</small>
+                        </div>
+                    </div>
+                    <div style="margin-top: 10px; font-size: 0.9em; color: #666; width: 100%;">
+                        Food: $${recipe.foodCost.toFixed(2)} | 
+                        Overhead: $${recipe.overhead.toFixed(2)} | 
+                        Profit: $${recipe.profit.toFixed(2)}
+                        <button class="delete-btn" onclick="deleteRecipe(${recipe.id})" style="float: right;">×</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Dashboard
+        function updateDashboard() {
+            document.getElementById('dashInventory').textContent = ingredients.length;
+            document.getElementById('dashRecipes').textContent = recipes.length;
+            
+            const totalCosts = costs.rent + costs.utilities + costs.wages + costs.delivery + costs.marketing + costs.other;
+            document.getElementById('dashCosts').textContent = '$' + (totalCosts / 1000).toFixed(1) + 'k';
+            document.getElementById('dashCostPer').textContent = '$' + getCostPerOrder().toFixed(0);
+            
+            // Top dishes by profit margin
+            const sorted = [...recipes].sort((a, b) => parseFloat(b.margin) - parseFloat(a.margin)).slice(0, 3);
+            const topDishes = document.getElementById('topDishes');
+            
+            if (sorted.length === 0) {
+                topDishes.innerHTML = '<p style="text-align: center; color: #999;">Add some menu items to see profit analysis!</p>';
+            } else {
+                topDishes.innerHTML = sorted.map((r, i) => `
+                    <div style="display: flex; align-items: center; padding: 10px; background: ${i === 0 ? '#FFF8E7' : 'white'}; border-radius: 10px; margin-bottom: 10px; border: 2px solid ${i === 0 ? 'var(--golden)' : 'var(--wood-brown)'};">
+                        <div style="font-size: 2em; margin-right: 15px;">${i === 0 ? '🥇' : i === 1 ? '🥈' : '🥉'}</div>
+                        <div style="flex: 1;">
+                            <div style="font-weight: bold; color: var(--wood-dark);">${r.name}</div>
+                            <div style="font-size: 0.9em; color: #666;">$${r.recommendedPrice.toFixed(2)} | ${r.margin}% margin</div>
+                        </div>
+                        <div style="color: var(--pine-green); font-weight: bold;">+$${r.profit.toFixed(2)}</div>
+                    </div>
+                `).join('');
+            }
+            
+            // Low stock (less than 5 units)
+            const lowStock = ingredients.filter(i => i.stock < 5);
+            const lowStockDiv = document.getElementById('lowStock');
+            
+            if (lowStock.length === 0) {
+                lowStockDiv.innerHTML = '<p style="text-align: center; color: #999;">Pantry looks good, eh! 🍁</p>';
+            } else {
+                lowStockDiv.innerHTML = lowStock.map(i => `
+                    <div style="padding: 10px; background: #FFEBEE; border-radius: 10px; margin-bottom: 8px; border-left: 4px solid var(--maple-red);">
+                        <strong>${i.name}</strong> - Only ${i.stock} ${i.unit} left!
+                    </div>
+                `).join('');
+            }
+        }
+
+        // Data management
+        function exportData() {
+            const data = {
+                ingredients,
+                costs,
+                recipes,
+                exportDate: new Date().toISOString()
+            };
+            const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `maple-cabin-backup-${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            showToast('📥 Data exported!');
+        }
+
+        function importData(input) {
+            const file = input.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (data.ingredients) ingredients = data.ingredients;
+                    if (data.costs) costs = data.costs;
+                    if (data.recipes) recipes = data.recipes;
+                    
+                    localStorage.setItem('mc_ingredients', JSON.stringify(ingredients));
+                    localStorage.setItem('mc_costs', JSON.stringify(costs));
+                    localStorage.setItem('mc_recipes', JSON.stringify(recipes));
+                    
+                    loadCosts();
+                    renderIngredients();
+                    renderRecipes();
+                    updateIngredientSelects();
+                    showToast('📤 Data restored from backup!');
+                } catch (err) {
+                    alert('Could not read that file, eh! Make sure it\'s a valid backup.');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function clearAll() {
+            if (confirm('Are you sure you want to clear all cabin data? This cannot be undone!')) {
+                ingredients = [];
+                costs = {rent: 0, utilities: 0, wages: 0, delivery: 0, marketing: 0, other: 0, monthlyOrders: 100};
+                recipes = [];
+                
+                localStorage.removeItem('mc_ingredients');
+                localStorage.removeItem('mc_costs');
+                localStorage.removeItem('mc_recipes');
+                
+                loadCosts();
+                renderIngredients();
+                renderRecipes();
+                updateIngredientSelects();
+                showToast('🗑️ Cabin swept clean!');
+            }
+        }
+    </script>
+</body>
+</html>
